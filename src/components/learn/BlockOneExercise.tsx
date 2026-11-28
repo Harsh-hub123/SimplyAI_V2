@@ -55,7 +55,7 @@ function Feedback({ children }: { children: ReactNode }) {
 }
 function Copy({ text }: { text: string }) { return <>{text.split('\n').map(line => <p key={line}>{line}</p>)}</>; }
 
-function Choice({ question, options, feedback, correct, value, onChange }: { question: string; options: string[]; feedback: string[]; correct: number; value: Attempt; onChange: (attempt: Attempt) => void }) {
+function Choice({ question, options, feedback, correct, value, onChange }: { question: string; options: string[]; feedback: ReactNode[]; correct: number; value: Attempt; onChange: (attempt: Attempt) => void }) {
   const id = useId();
   return <div>
     <fieldset className={e.choices} aria-describedby={value.checked !== null ? `${id}-feedback` : undefined}>
@@ -63,7 +63,7 @@ function Choice({ question, options, feedback, correct, value, onChange }: { que
       {options.map((option, index) => <label key={option}><input type="radio" name={id} checked={value.choice === index} onChange={() => onChange({ ...value, choice: index, checked: null, done: false })}/><span><b>{['A', 'B', 'C'][index]}.</b> {option}</span></label>)}
     </fieldset>
     <button className={e.action} type="button" disabled={value.choice === null} onClick={() => onChange({ ...value, checked: value.choice, attempts: value.attempts + 1, done: value.done || value.choice === correct })}>Check answer</button>
-    <div id={`${id}-feedback`}><Feedback>{value.checked !== null && <Copy text={feedback[value.checked]}/>}</Feedback></div>
+    <div id={`${id}-feedback`}><Feedback>{value.checked !== null && (typeof feedback[value.checked] === 'string' ? <Copy text={feedback[value.checked] as string}/> : feedback[value.checked])}</Feedback></div>
   </div>;
 }
 
@@ -112,6 +112,7 @@ export function BlockOneExercise() {
   const action = (label: string, callback: () => void, disabled = false) => <button type="button" className={s.continueButton} onClick={callback} disabled={disabled}>{label}<Arrow/></button>;
   const footer = (label: string, callback: () => void, disabled = false) => <footer className={e.footer}>{stage === 1 ? <Link to="/learn?topic=data-representation&step=4" className={e.secondary}>Back to Block 1</Link> : <button className={e.secondary} type="button" onClick={back}>‹ Back</button>}{action(label, callback, disabled)}</footer>;
   const finalComplete = state.finalVectorDone && state.finalTarget.done;
+  const finalHasRightValues = state.finalValues.map(Number).sort((a, b) => a - b).every((value, index) => value === [2, 6, 8][index]);
   const canOfferExplanation = state.finalVectorAttempts > 0 && state.finalTarget.attempts > 0 && (state.finalVectorAttempts >= 3 || state.finalTarget.attempts >= 3);
   const partNames = ['Delivery records', 'Build a vector', 'Check consistency', 'Build a dataset'];
 
@@ -210,13 +211,13 @@ export function BlockOneExercise() {
           <fieldset className={e.finalInputs}><legend>Feature vector</legend>{['Distance (km)', 'Planned stops', 'Expected traffic delay (min)'].map((label, index) => <label key={label}><span>{label}</span><input type="number" inputMode="numeric" min="0" step="1" required aria-describedby="final-vector-feedback" value={state.finalValues[index]} onChange={event => patch({ finalValues: state.finalValues.map((value, i) => i === index ? event.target.value : value), finalVectorFeedback: null, finalVectorDone: false, assisted: false })}/></label>)}</fieldset>
           <button className={e.action} type="submit" disabled={state.finalValues.some(value => !value.trim())}>Check my vector</button>
         </form>
-        <div id="final-vector-feedback"><Feedback>{state.finalVectorFeedback === 'correct' ? <Copy text={"Well done!\nYou've represented the available information using the same feature structure as our earlier examples."}/> : state.finalVectorFeedback === 'retry' && <Copy text={'Check the feature order again.\nDistance comes first, planned stops second, and expected traffic delay third.\nTry matching each value to its intended position.'}/>}</Feedback></div>
+        <div id="final-vector-feedback"><Feedback>{state.finalVectorFeedback === 'correct' ? <Copy text={"Well done!\nYou've represented the available information using the same feature structure as our earlier examples."}/> : state.finalVectorFeedback === 'retry' && (finalHasRightValues ? <><p><strong>Check your feature order.</strong></p><p>You have the right values, but their positions don't match our chosen feature order. Remember, each position represents a specific feature.</p></> : <><p><strong>Check your values.</strong></p><p>One or more values don't match the delivery information. Compare your vector with the given details and try again.</p></>)}</Feedback></div>
         {state.finalVectorAttempts > 0 && !state.finalVectorDone && <details className={e.hint}><summary>View a hint</summary><p>Match each position to the information above: the delivery travels 6 km, has 2 planned stops, and has 8 minutes of expected traffic delay.</p></details>}
       </section>
       <section className={e.workspace}><h2>Separate inputs from the target</h2><Choice question="Why haven't we included the actual delivery duration in this vector?" options={['Because delivery duration is never useful in AI.', "Because it is the unknown target we're trying to predict.", 'Because vectors can only contain three values.']} correct={1} value={state.finalTarget} onChange={finalTarget => patch({ finalTarget, assisted: false })} feedback={[
         "Think about the difference between the information we already know and the value we're trying to predict.\nThe actual duration is useful as a target for completed deliveries, but it isn't available as an input for a new delivery.",
         "Exactly!\nFor a new delivery, we don't yet know its actual duration.\nThat's what we want the model to estimate using the available information.",
-        "Think about the difference between the information we already know and the value we're trying to predict.\nThe actual duration is useful as a target for completed deliveries, but it isn't available as an input for a new delivery.",
+        <><p><strong>Think about what a vector represents.</strong></p><p>A feature vector can contain different numbers of values, depending on how many features we choose.</p><p>Our vector contains three values because we selected three features.</p><p>The actual delivery duration is excluded because it is the unknown target we're trying to predict.</p></>,
       ]}/>{state.finalTarget.attempts > 0 && !state.finalTarget.done && <details className={e.hint}><summary>View a target hint</summary><p>For completed deliveries, duration is recorded after the trip. For this new delivery, which value is still unknown?</p></details>}</section>
       {canOfferExplanation && !finalComplete && <div className={e.support}><p>You can keep trying, or review an explanation of both tasks and continue.</p><button className={e.action} type="button" onClick={() => patch({ assisted: true })}>View an explanation and continue</button>{state.assisted && <><p>The vector is <strong>[6, 2, 8]</strong>: distance, planned stops, then expected traffic delay.</p><p>Actual duration is the unknown target. For completed deliveries we record it separately; for this new delivery we want the model to estimate it.</p><p>You can now continue, or change your answers and try again.</p></>}</div>}
       {footer('Continue to completion', () => go(5, true), !finalComplete && !state.assisted)}
