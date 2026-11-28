@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { LineIcon } from '../components/Icons';
 import { Arrow, Bars, BigPicture, InformationVisual, lessonImage, Matrix, Vector } from '../components/learn/LessonVisuals';
 import s from '../components/learn/Learn.module.css';
 import { BlockOneExercise, ExerciseEntry, exerciseRoute } from '../components/learn/BlockOneExercise';
+import { instructionalDestination, readLearningLocation, saveLearningLocation } from '../data/learningLocation';
 
 const titles = [<>Why does AI need <mark>mathematics</mark>?</>, <>How do we <mark>organize information</mark> for an AI model?</>, <>Understanding <mark>relationships and change</mark></>, <>A prediction is <mark>not the truth.</mark></>, <>The <mark>big picture.</mark></>];
 const nextCopy = [
@@ -351,6 +352,9 @@ const stepLabels = ['Why mathematics?', 'Organizing information', 'Relationships
 
 export function LearnPage() {
   const [params, setParams] = useSearchParams();
+  const genericEntry = !['topic', 'concept', 'step', 'exercise'].some(key => params.has(key));
+  const routeQuery = params.toString();
+  const resumeLocation = useMemo(() => genericEntry ? readLearningLocation() : null, [genericEntry, routeQuery]);
   const isExercise = params.get('exercise') === 'delivery-time';
   const requestedTopic = isExercise ? 'block-1-exercise' : params.get('topic') ?? params.get('concept') ?? 'mathematics';
   const isData = requestedTopic === 'data-representation';
@@ -360,6 +364,7 @@ export function LearnPage() {
   const rawStep = Number(params.get('step') ?? '1');
   const step = Number.isInteger(rawStep) && rawStep >= 1 && rawStep <= activeScreens.length ? rawStep : 1;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const resumeRef = useRef<HTMLHeadingElement>(null);
   const navigationRef = useRef<HTMLButtonElement>(null);
   const [topicsOpen, setTopicsOpen] = useState(false);
   const [mathematicsOpen, setMathematicsOpen] = useState(!isPlanned);
@@ -367,12 +372,18 @@ export function LearnPage() {
   const [blocksOpen, setBlocksOpen] = useState([true, false, false]);
   const Screen = activeScreens[step - 1];
 
+  useEffect(() => {
+    if (!resumeLocation && !isExercise && !isPlanned && instructionalDestination(requestedTopic, rawStep)) {
+      saveLearningLocation(requestedTopic, step);
+    }
+  }, [resumeLocation, isExercise, isPlanned, requestedTopic, rawStep, step]);
+
   useLayoutEffect(() => {
     setTopicsOpen(false);
     if (!isPlanned) { setMathematicsOpen(!isData && !isExercise); setDataOpen(isData); setBlocksOpen(previous => [true, previous[1], previous[2]]); }
-    headingRef.current?.focus({ preventScroll: true });
+    (resumeLocation ? resumeRef.current : headingRef.current)?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [step, requestedTopic]);
+  }, [step, requestedTopic, resumeLocation]);
 
   const goToStep = (value: number) => {
     if (value === 0 && isData) setParams({ topic: 'mathematics', step: '5' });
@@ -414,6 +425,10 @@ export function LearnPage() {
     <article className={s.lesson} data-step={isData || isExercise ? undefined : step}>
       <div className={s.lessonMeta} aria-label="Lesson context"><p>AI Foundations<span>/</span><b>Block 01</b><span>/</span>{isPlanned ? "Upcoming topic" : topicTitle}</p>{!isPlanned && !isExercise && <div className={s.stepStatus}><span>Step {step} of {activeScreens.length}</span><span className={s.stepDots} aria-hidden="true">{activeScreens.map((_, index) => <i className={index + 1 === step ? s.activeDot : ''} key={index}/>)}</span></div>}</div>
       {isExercise ? <BlockOneExercise/> : isPlanned ? <><h1 ref={headingRef} tabIndex={-1}>This topic is planned.</h1><p>Mathematics for AI is available to explore. More topics are being developed.</p><Link className={s.continueButton} to="/learn?topic=mathematics&step=1">Explore Mathematics for AI <Arrow/></Link></> : <>
+        {resumeLocation && <section className={s.resumePanel} aria-labelledby="continue-learning-heading">
+          <div><h2 id="continue-learning-heading" ref={resumeRef} tabIndex={-1}>Continue learning</h2><p>Last opened</p><strong>{resumeLocation.topic.name}</strong><p>Screen {resumeLocation.step} of {resumeLocation.topic.screens.length} · {resumeLocation.screen.title}</p></div>
+          <div className={s.resumeActions}><Link className={s.continueButton} to={resumeLocation.route}>Continue learning <Arrow/></Link><Link to="/learn?topic=mathematics&step=1">Start from beginning</Link></div>
+        </section>}
         <h1 ref={headingRef} tabIndex={-1} className={!isData && step === 2 ? s.longTitle : ''}>{(isData ? dataTitles : titles)[step - 1]}</h1>
         <Screen/>
         {isData && step === 4 && <ExerciseEntry/>}

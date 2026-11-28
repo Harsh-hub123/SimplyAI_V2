@@ -1,4 +1,12 @@
 /* Learn content arrangement uses the existing page palette and typography. */
+.resumePanel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; padding: 18px 20px; border: 1px solid var(--learn-border); border-radius: 8px; background: var(--learn-panel); }
+.resumePanel > div:first-child { flex: 1 1 260px; min-width: 0; }
+.resumePanel h2 { margin: 0 0 8px; color: var(--learn-paper); font: 600 22px/1.3 var(--display); }
+.resumePanel strong { display: block; color: var(--learn-cyan); margin-bottom: 4px; }
+.resumePanel p { font-size: 15px; }
+.resumeActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.resumeActions > a:last-child { display: inline-flex; align-items: center; min-height: 44px; color: var(--learn-copy); }
+.resumePanel h2:focus-visible { outline: 2px solid var(--learn-paper); outline-offset: 4px; }
 .exerciseLink { text-decoration: none; }
 .summaryCard .summaryExampleLabel { margin-bottom: 8px; color: var(--learn-cyan); font-weight: 600; }
 .summaryCard .summaryExampleNote { margin-top: 8px; }
