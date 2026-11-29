@@ -3,7 +3,7 @@
 .preview-form h1 { font: 600 clamp(30px, 6vw, 42px)/1.15 var(--display); }
 .preview-wordmark { display: flex; align-items: center; gap: 6px; font: 600 30px/1.2 var(--display); }
 .brand-logo { display: block; width: auto; height: 32px; flex-shrink: 0; object-fit: contain; }
-.brand > .brand-logo { margin-right: 8px; }
+.brand > .brand-logo { margin-right: 1px; }
 @media (max-width: 720px) { .brand-logo { height: 28px; } }
 .preview-wordmark em, .preview-form a { color: var(--cyan); }
 .preview-form form { display: grid; gap: 12px; }
