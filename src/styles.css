@@ -119,6 +119,9 @@ main { position: relative; }
 .minor-learning { right: 10%; top: 6%; }
 .minor-optimization { left: 54%; bottom: 6.5%; }
 .minor-evaluation { right: -5%; top: 50%; }
+@media (min-width: 721px) and (max-width: 1050px) {
+  .minor-evaluation { right: 2%; top: 32%; }
+}
 .minor-neural { left: 24%; top: 42%; text-align: right; }
 .minor-modern { left: 25%; top: 56.5%; text-align: right; }
 .minor-deployment { left: 25%; bottom: 25%; }
