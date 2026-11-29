@@ -1,0 +1,28 @@
+.preview-access { min-height: 100dvh; display: grid; place-items: center; padding: 32px 18px; color: var(--paper); background: #061019; }
+.preview-form { width: min(100%, 520px); font: 400 17px/1.5 var(--display); }
+.preview-form h1 { font: 600 clamp(30px, 6vw, 42px)/1.15 var(--display); }
+.preview-wordmark { display: flex; align-items: center; gap: 6px; font: 600 30px/1.2 var(--display); }
+.brand-logo { display: block; width: auto; height: 32px; flex-shrink: 0; object-fit: contain; }
+.brand > .brand-logo { margin-right: 8px; }
+@media (max-width: 720px) { .brand-logo { height: 28px; } }
+.preview-wordmark em, .preview-form a { color: var(--cyan); }
+.preview-form form { display: grid; gap: 12px; }
+.preview-form input[type=email] { width: 100%; min-height: 48px; padding: 12px; color: var(--paper); border: 1px solid var(--line); border-radius: 8px; background: #091d29; font: inherit; }
+.preview-form fieldset { border: 0; padding: 8px 0; margin: 0; min-width: 0; }
+.preview-form legend { padding: 0 0 8px; }
+.visitor-option { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.visitor-option input { width: 20px; height: 20px; accent-color: var(--cyan); }
+.preview-form button { cursor: pointer; font: inherit; }
+.preview-form button:disabled { opacity: .65; cursor: wait; }
+.preview-form :focus-visible, .fullscreen-panel :focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+.preview-privacy { font-size: 15px; color: #b9bdc0; }
+.preview-error { color: #f3c765; }
+.fullscreen-panel { position: fixed; right: 18px; bottom: 18px; z-index: 20; max-width: min(380px, calc(100vw - 36px)); padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: #091d29; color: var(--paper); box-shadow: 0 8px 28px #0008; }
+.fullscreen-panel h2 { margin: 0; font: 600 21px/1.3 var(--display); }
+.fullscreen-panel p { font: 400 16px/1.5 var(--display); }
+.fullscreen-panel button, .fullscreen-toggle { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--paper); background: #091d29; cursor: pointer; }
+.fullscreen-panel div { display: flex; gap: 12px; flex-wrap: wrap; }
+.fullscreen-control { display: flex; align-items: center; }
+.fullscreen-control:empty { display: none; }
+.fullscreen-toggle { margin-left: 12px; white-space: nowrap; }
+@media (max-width: 720px) { .fullscreen-toggle { margin: 0; width: 100%; } }

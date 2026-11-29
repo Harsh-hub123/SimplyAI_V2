@@ -1,0 +1,9 @@
+.env*
+.git/
+.vercel/
+onboarding-review/
+release-review/
+review-screenshots/
+tests/
+supabase/
+docs/

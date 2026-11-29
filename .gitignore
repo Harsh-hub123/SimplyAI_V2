@@ -9,3 +9,8 @@ outputs/
 *.tsbuildinfo
 .openai/
 My_Github/
+.vercel
+.env*
+onboarding-review/
+release-review/
+review-screenshots/

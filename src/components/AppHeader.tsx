@@ -29,6 +29,7 @@ export function AppHeader() {
     <header className="site-header">
       <div className="header-inner">
         <NavLink to="/" className="brand" aria-label="Simply AI home">
+          <img className="brand-logo" src="/brand/simply-ai-logo.png" width="46" height="32" alt="" />
           <span>Simply</span> <em>AI</em>
         </NavLink>
 
@@ -51,6 +52,7 @@ export function AppHeader() {
               {link.label}
             </NavLink>
           ))}
+          <span id="fullscreen-control" className="fullscreen-control" />
         </nav>
 
         <p className="header-credo" aria-label="Our learning approach">
