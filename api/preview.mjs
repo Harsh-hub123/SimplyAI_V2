@@ -32,7 +32,8 @@ export default async function handler(req, res) {
       const token = cookies.find(part => part.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
       if (!token || !/^[a-f0-9]{64}$/.test(token)) return send(200, { complete: false, contact });
       const rows = await db(`preview_sessions?token_hash=eq.${digest(token)}&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=expires_at&limit=1`);
-      return send(200, { complete: rows.length === 1, contact });
+      return send(200, { complete: rows.length === 1, contact,
+        validForMs: rows.length === 1 ? Math.max(0, Date.parse(rows[0].expires_at) - Date.now()) : 0 });
     }
     const origin = `${local ? 'http' : 'https'}://${req.headers.host}`;
     if (req.headers.origin !== origin) return send(403, { error: 'Please submit this form from Simply AI.' });

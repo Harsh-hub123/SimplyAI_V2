@@ -28,9 +28,10 @@ test('validation, cookies, expired sessions and backend failure handling', async
     assert.match(params.p_token_hash, /^[a-f0-9]{64}$/);
     assert.match(result.headers['Set-Cookie'], /__Host-simply-preview=.*HttpOnly; SameSite=Lax; Max-Age=2592000; Secure/);
     const cookie = result.headers['Set-Cookie'].split(';')[0];
-    data = [{ expires_at: 'future' }];
+    data = [{ expires_at: new Date(Date.now() + 60000).toISOString() }];
     result = await request({ method: 'GET', headers: { host: 'preview.example.test', cookie } });
     assert.equal(result.body.complete, true);
+    assert.ok(result.body.validForMs > 0 && result.body.validForMs <= 60000);
     data = [];
     result = await request({ method: 'GET', headers: { host: 'preview.example.test', cookie } });
     assert.equal(result.body.complete, false);

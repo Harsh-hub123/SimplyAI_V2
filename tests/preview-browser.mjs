@@ -11,8 +11,8 @@ await context.route('**/api/preview', async route => {
   if (route.request().method() === 'POST') {
     submissions++;
     if (!fail) complete = true;
-    await route.fulfill({ status: fail ? 503 : 200, json: fail ? { error: 'We could not save your information. Please try again.' } : { complete: true } });
-  } else await route.fulfill({ json: { complete, contact: 'harshvmishra123@gmail.com' } });
+    await route.fulfill({ status: fail ? 503 : 200, json: fail ? { error: 'We could not save your information. Please try again.' } : { complete: true, validForMs: 2_592_000_000 } });
+  } else await route.fulfill({ json: { complete, validForMs: 2_592_000_000, contact: 'harshvmishra123@gmail.com' } });
 });
 const page = await context.newPage();
 const errors = []; page.on('pageerror', error => errors.push(error.message));
@@ -73,7 +73,7 @@ try {
   assert.deepEqual(errors, []);
   const unsupported = await browser.newContext();
   await unsupported.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { get: () => false }));
-  await unsupported.route('**/api/preview', route => route.fulfill({ json: { complete: true } }));
+  await unsupported.route('**/api/preview', route => route.fulfill({ json: { complete: true, validForMs: 2_592_000_000 } }));
   const mobile = await unsupported.newPage();
   await mobile.goto(root); await mobile.locator('.concept-network').waitFor();
   assert.equal(await mobile.locator('.fullscreen-panel,.fullscreen-toggle').count(), 0);

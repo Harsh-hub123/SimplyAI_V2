@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import './PreviewAccess.css';
 
 export function PreviewAccess({ children }: { children: ReactNode }) {
@@ -9,19 +9,33 @@ export function PreviewAccess({ children }: { children: ReactNode }) {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const checkVersion = useRef(0);
-  const check = async () => {
+  const [validUntil, setValidUntil] = useState<number | null>(null);
+  const check = async (background = false) => {
     const version = ++checkVersion.current;
-    setState('loading');
+    const started = performance.now();
+    if (!background) setState('loading');
     try {
       const response = await fetch('/api/preview', { credentials: 'same-origin', cache: 'no-store' });
       const result = await response.json();
       if (version !== checkVersion.current) return;
       setContact(result.contact || 'harshvmishra123@gmail.com');
       if (!response.ok) throw new Error(result.error);
-      setState(result.complete ? 'ready' : 'welcome');
+      if (result.complete) {
+        if (!Number.isFinite(result.validForMs) || result.validForMs <= 0) throw new Error('Invalid session lifetime');
+        // Use the server's lifetime and a monotonic clock, not the device's wall clock.
+        setValidUntil(started + result.validForMs);
+        setState('ready');
+      } else { setValidUntil(null); setState('welcome'); }
     } catch { if (version === checkVersion.current) { setError('We could not check your visit. Please try again.'); setState('error'); } }
   };
-  useEffect(() => { void check(); return () => { checkVersion.current++; }; }, [location.pathname, location.search]);
+  // The gate survives router transitions. Ordinary navigation must not recheck it.
+  useEffect(() => { void check(); return () => { checkVersion.current++; }; }, []);
+  useEffect(() => {
+    if (state !== 'ready' || validUntil === null) return;
+    // Browser timers have a maximum delay shorter than the 30-day cookie lifetime.
+    const timer = window.setTimeout(() => { void check(true); }, Math.min(2_147_000_000, Math.max(0, validUntil - performance.now())));
+    return () => window.clearTimeout(timer);
+  }, [state, validUntil]);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); if (pending) return;
     const form = new FormData(event.currentTarget);
@@ -57,7 +71,7 @@ export function PreviewAccess({ children }: { children: ReactNode }) {
           <button className="cta cta-primary" type="submit" disabled={pending}>{pending ? 'Saving...' : 'Explore Simply AI'}</button>
         </form>
         <p className="preview-privacy">We'll use this information to understand who's exploring Simply AI. We won't send you marketing emails without your permission.</p>
-        <a href="/privacy">Privacy notice</a>
+        <Link to="/privacy">Privacy notice</Link>
       </>}
     </section>
   </main>;
@@ -72,6 +86,6 @@ function PrivacyNotice({ contact }: { contact: string | null }) {
     <p>We do not subscribe you to marketing emails. Hosting and database providers process information to operate this preview.</p>
     {contact ? <p>To request deletion of your registration and its sessions, contact: {contact}</p> : <p>Registration is not open yet. The deletion-request contact must be confirmed before release.</p>}
     <p>Privacy notice version: preview-2026-11-29.</p>
-    <a href="/">Return to Simply AI</a>
+    <Link to="/">Return to Simply AI</Link>
   </article></main>;
 }

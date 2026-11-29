@@ -28,7 +28,7 @@ async function api(method, body, cookie = '', override = {}) {
   assert.ok(!JSON.stringify({ headers, result }).includes(secret), 'Secret in API response');
   return { status, headers, result };
 }
-let browser, context, testVisitorId;
+let browser, context, testVisitorId, sessionRequests = 0;
 try {
   await db('preview_visitors?select=id&limit=0');
   await db('preview_sessions?select=token_hash&limit=0');
@@ -41,6 +41,7 @@ try {
   await context.route('https://preview.integration.test/**', async route => {
     const req = route.request(), path = new URL(req.url()).pathname;
     if (path === '/api/preview') {
+      if (req.method() === 'GET') sessionRequests++;
       const h = await req.allHeaders();
       const response = await api(req.method(), req.postData(), h.cookie || '', { origin: h.origin || '' });
       await route.fulfill({ status: response.status, headers: { ...response.headers, 'content-type': 'application/json' }, body: JSON.stringify(response.result) });
@@ -75,6 +76,22 @@ try {
   pass('Browser accepts Secure HttpOnly SameSite cookie; database stores token hash only');
   await page.reload(); await page.locator('#inspector-title').waitFor();
   pass('Returning browser session verified against actual database');
+  const beforeNavigation = sessionRequests;
+  await page.goto('https://preview.integration.test/');
+  await page.locator('.concept-network').waitFor();
+  const afterEntry = sessionRequests;
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole('link', { name: 'Explore the Map', exact: false }).click();
+    await page.locator('#roadmap-node-model').click();
+    await page.locator('#inspector-title').waitFor();
+    await page.locator('.connects-next').click();
+    await page.locator('.inspector-close').click();
+    await page.locator('#primary-navigation').getByRole('link', { name: 'Home', exact: true }).click();
+    await page.locator('.concept-network').waitFor();
+  }
+  assert.equal(afterEntry, beforeNavigation + 1);
+  assert.equal(sessionRequests, afterEntry);
+  pass('Real server-verified session: repeated SPA navigation adds zero session requests');
   const duplicate = await api('POST', { email: ` ${email.toUpperCase()} `, role: 'professional' });
   assert.equal(duplicate.status, 200);
   const again = await db(`preview_visitors?email=eq.${encodeURIComponent(email)}&select=id,role,created_at`);
@@ -93,7 +110,10 @@ try {
   assert.equal((await api('POST', { email, role: 'explorer' })).status, 200);
   assert.equal((await db(`preview_rate_limits?bucket_hash=eq.${bucket}&select=attempts`))[0].attempts, 1);
   pass('Expired rate window resets in the database and permits registration again');
-  await db(`preview_sessions?token_hash=eq.${hash}`, 'PATCH', { expires_at: new Date(Date.now()-10000).toISOString() });
+  await db(`preview_sessions?token_hash=eq.${hash}`, 'PATCH', { expires_at: new Date(Date.now()+2500).toISOString() });
+  await page.reload(); await page.locator('.concept-network').waitFor();
+  await page.getByRole('heading', { name: 'Welcome to Simply AI' }).waitFor({ timeout: 15000 });
+  pass('Real server session deadline triggers revalidation and rejects expiry in an open tab');
   assert.equal((await api('GET', undefined, cookieHeader)).result.complete, false);
   await page.reload(); await page.getByRole('heading', { name: 'Welcome to Simply AI' }).waitFor();
   pass('Expired session rejected by API and browser gate');

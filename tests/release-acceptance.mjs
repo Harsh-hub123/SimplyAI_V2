@@ -7,7 +7,7 @@ const root = process.env.CHECK_URL || 'http://127.0.0.1:4195';
 await fs.mkdir('release-review', { recursive: true });
 const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const context = await b.newContext(); let complete = false;
-await context.route('**/api/preview', route => route.fulfill({ json: { complete, contact: 'harshvmishra123@gmail.com' } }));
+await context.route('**/api/preview', route => route.fulfill({ json: { complete, validForMs: 2_592_000_000, contact: 'harshvmishra123@gmail.com' } }));
 const p = await context.newPage(); const errors = []; p.on('pageerror', e => errors.push(e.message));
 try {
   for (const width of [320,360,390,454,768,1366,1440]) {
