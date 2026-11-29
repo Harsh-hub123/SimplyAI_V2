@@ -26,6 +26,7 @@ export function HomePage() {
       <section className={`info-band principles ${styles.supporting}`} aria-labelledby="principles-title">
         <div className="page-container">
           <SectionLabel><span id="principles-title">What makes Simply AI different</span></SectionLabel>
+          <p className={styles.problem}>AI concepts can make sense on their own but still feel disconnected.</p>
           <div className="principle-grid">
             {principles.map((item) => (
               <article className="principle-item" key={item.title}>

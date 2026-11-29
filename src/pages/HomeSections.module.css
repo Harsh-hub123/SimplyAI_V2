@@ -1,3 +1,9 @@
+.problem {
+  margin: 12px 0 24px;
+  color: #b9bdc0;
+  font: 400 18px/1.5 var(--display);
+}
+
 .supporting :global(.principle-item) h3,
 .supporting .step h3 {
   margin: 0 0 8px;

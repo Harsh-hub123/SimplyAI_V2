@@ -19,13 +19,13 @@ const majorNodes: Array<{ id: MajorId; title: string; copy: string; icon: ReactN
   {
     id: 'loss',
     title: 'Loss',
-    copy: 'How it knows it is wrong',
+    copy: 'Measures how wrong a prediction is',
     icon: <><path d="M4 20h17"/><path d="M6 17v-5h3v5H6Zm5 0V8h3v9h-3Zm5 0V4h3v13h-3Z"/></>,
   },
   {
     id: 'gradient',
     title: 'Gradient',
-    copy: 'How it finds what to change',
+    copy: 'Shows how model changes affect error',
     icon: <><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.1m0 14.8v2.1M2.5 12h2.1m14.8 0h2.1M5.3 5.3l1.5 1.5m10.4 10.4 1.5 1.5m0-13.4-1.5 1.5M6.8 17.2l-1.5 1.5"/><circle cx="12" cy="12" r="7.4"/></>,
   },
 ];

@@ -12,7 +12,7 @@ export function HomeHero() {
           <span className="headline-accent">Don&apos;t just use it.</span>
         </h1>
         <p className="hero-deck">
-          Build deep intuition for AI Engineering — from mathematics<span className="desktop-deck-break"><br /></span> and data representation to how models learn and how<span className="desktop-deck-break"><br /></span> modern AI systems are built.
+          Build deep intuition for AI Engineering, from mathematics<span className="desktop-deck-break"><br /></span> and data representation to how models learn and how<span className="desktop-deck-break"><br /></span> modern AI systems are built.
         </p>
         <div className="built-for">
           <span>Built for</span>
@@ -20,8 +20,9 @@ export function HomeHero() {
         </div>
         <div className="hero-actions">
           <Link className="cta cta-primary" to="/roadmap"><LineIcon name="map" /> Explore the Map <span aria-hidden="true">→</span></Link>
-          <Link className="cta cta-secondary" to="/learn?topic=mathematics&step=1">Start Learning</Link>
+          <Link className="cta cta-secondary" to="/learn">Learning Coming Soon</Link>
         </div>
+        <p className="preview-status">Public preview: Explore Home and the AI Engineering Map. Lessons and exercises are still being developed.</p>
       </div>
       <div className="hero-visual">
         <ConceptNetwork />

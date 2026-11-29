@@ -107,7 +107,7 @@ export function ConceptInspector({ concept, isMobile, onClose, onSelect }: Conce
         {next && <button className="connects-next" type="button" onClick={() => onSelect(next)}><span><small>Connects next</small><strong>{next.id} {next.title}</strong></span><span aria-hidden="true">→</span></button>}
         {concept.lessonStatus === 'available'
           ? <Link className="learn-concept-cta" to={concept.learnRoute}>Learn this concept <span aria-hidden="true">→</span></Link>
-          : <p className="inspector-lesson-status">Lesson planned</p>}
+          : <p className="inspector-lesson-status">Learning Coming Soon</p>}
       </footer>
     </aside>
   );

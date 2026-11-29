@@ -54,7 +54,7 @@ export const roadmapConcepts: RoadmapConcept[] = [
     keyLabel: 'The goal here is not to master every formula first.',
     keyText: ['It is to understand why mathematical ideas keep appearing throughout AI and what each one helps us describe.'],
     deeper: ['Later, we will go much deeper into the mathematics as each concept becomes necessary.'],
-    nextConcept: 'data-representation', lessonStatus: 'available', learnRoute: '/learn?topic=mathematics&step=1',
+    nextConcept: 'data-representation', lessonStatus: 'planned', learnRoute: '/learn?topic=mathematics&step=1',
   },
   {
     id: '02', slug: 'data-representation', order: 2, mapTitle: 'Data\nRepresentation', title: 'Data Representation',
@@ -69,7 +69,7 @@ export const roadmapConcepts: RoadmapConcept[] = [
     keyLabel: 'The important idea is:',
     keyText: ['The model does not receive the real-world object itself. It receives a representation of information about it.', 'And different tasks may need different representations.'],
     deeper: ['Later, we will explore how images, text, sound, and other forms of information are represented for AI systems.'],
-    nextConcept: 'model', lessonStatus: 'available', learnRoute: '/learn?topic=data-representation&step=1',
+    nextConcept: 'model', lessonStatus: 'planned', learnRoute: '/learn?topic=data-representation&step=1',
   },
   {
     id: '03', slug: 'model', order: 3, mapTitle: 'Model', title: 'Model', territory: 'learning', territoryLabel: 'LEARNING MECHANISM',

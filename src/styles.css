@@ -97,6 +97,11 @@ main { position: relative; }
 .concept-node__text { display: flex; flex-direction: column; min-width: 0; }
 .concept-node strong { font: 600 19px/1.05 var(--display); }
 .concept-node small { margin-top: 5px; color: #c1c7c8; font: 400 12.5px/1.18 var(--display); }
+@media (min-width: 481px) {
+  .node-loss, .node-gradient { grid-template-columns: 34px minmax(0, 1fr); gap: 7px; padding-inline: 9px; }
+  .node-loss .concept-node__icon, .node-gradient .concept-node__icon { width: 34px; }
+  .node-loss .concept-node__icon svg, .node-gradient .concept-node__icon svg { width: 30px; }
+}
 .concept-node.is-active { filter: brightness(1.12); transform: translateY(-2px); border-color: #62e8f7; box-shadow: 0 0 24px rgba(24, 210, 231, .28), inset 0 0 22px rgba(24, 198, 220, .08); }
 .concept-node.is-muted { opacity: .5; }
 .concept-node:focus-visible { outline: 3px solid var(--paper); outline-offset: 5px; box-shadow: 0 0 0 5px rgba(32, 200, 220, .34), 0 0 26px rgba(24, 210, 231, .3); }
@@ -250,3 +255,23 @@ main { position: relative; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Give the five existing nodes separate readable areas on narrow phones. */
+@media (max-width: 420px) {
+  .concept-network { aspect-ratio: auto; height: 510px; }
+  .node-data-representation { left: 3%; top: 0; }
+  .node-model { right: 3%; top: 96px; }
+  .central-node { top: 255px; }
+  .node-loss { right: 3%; top: 328px; }
+  .node-gradient { left: 3%; top: 424px; bottom: auto; }
+  .major-lines path:nth-child(1) { d: path('M280 75 C280 150 350 190 430 235'); }
+  .major-lines path:nth-child(2) { d: path('M650 170 C650 205 565 230 510 240'); }
+  .major-lines path:nth-child(3) { d: path('M650 328 C650 300 565 280 510 265'); }
+  .major-lines path:nth-child(4) { d: path('M430 310 C430 365 280 385 280 424'); }
+}
+.preview-status { margin: 16px 0 0; color: #b9bdc0; font: 400 16px/1.5 var(--display); }
+.hero-actions .cta-secondary { display: flex; align-items: center; justify-content: center; }
+.coming-soon { padding-block: 80px; max-width: 900px; }
+.coming-soon h1 { color: var(--paper); font: 500 clamp(36px, 5vw, 56px)/1.15 var(--display); }
+.coming-soon > p:not(.eyebrow) { color: #b9bdc0; font: 400 19px/1.6 var(--display); }
+.coming-soon .cta { margin-top: 24px; }
