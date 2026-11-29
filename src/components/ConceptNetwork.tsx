@@ -1,9 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-type MajorId = 'data-representation' | 'model' | 'loss' | 'gradient';
+type MajorId = 'data-representation' | 'model' | 'loss' | 'gradient' | 'optimization';
 
 const majorNodes: Array<{ id: MajorId; title: string; copy: string; icon: ReactNode }> = [
+  {
+    id: 'optimization', title: 'Optimization', copy: 'Improving how the model learns',
+    icon: <><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4.5"/><path d="m11 13 10-10m-5 0h5v5"/></>,
+  },
   {
     id: 'data-representation',
     title: 'Data Representation',
@@ -30,18 +34,41 @@ const majorNodes: Array<{ id: MajorId; title: string; copy: string; icon: ReactN
   },
 ];
 
-const connections: Array<{ id: MajorId; d: string; outgoing?: boolean }> = [
-  { id: 'data-representation', d: 'M360 154 C365 174 390 185 418 196' },
-  { id: 'model', d: 'M565 140 C560 162 544 177 530 190' },
-  { id: 'loss', d: 'M624 247 C598 247 579 241 559 235' },
-  { id: 'gradient', d: 'M475 311 C475 320 475 330 475 340', outgoing: true },
-];
-
 export function ConceptNetwork() {
   const [active, setActive] = useState<MajorId | null>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [lines, setLines] = useState<Array<{ id: MajorId; d: string }>>([]);
+  const [size, setSize] = useState({ width: 860, height: 510 });
+
+  useLayoutEffect(() => {
+    const host = hostRef.current!;
+    const update = () => {
+      const box = host.getBoundingClientRect();
+      const center = host.querySelector('.central-node')!.getBoundingClientRect();
+      const cx = center.left + center.width / 2 - box.left;
+      const cy = center.top + center.height / 2 - box.top;
+      setSize({ width: box.width, height: box.height });
+      setLines(majorNodes.map(node => {
+        const rect = host.querySelector(`.node-${node.id}`)!.getBoundingClientRect();
+        const x = rect.left + rect.width / 2 - box.left;
+        const y = rect.top + rect.height / 2 - box.top;
+        const dx = cx - x, dy = cy - y, length = Math.hypot(dx, dy);
+        const edge = Math.min(rect.width / 2 / Math.abs(dx || .001), rect.height / 2 / Math.abs(dy || .001));
+        const sx = x + dx * edge, sy = y + dy * edge;
+        const ex = cx - dx / length * (center.width / 2 + 4);
+        const ey = cy - dy / length * (center.height / 2 + 4);
+        return { id: node.id, d: `M${sx} ${sy} Q${(sx + ex) / 2} ${(sy + ey) / 2} ${ex} ${ey}` };
+      }));
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(host);
+    host.querySelectorAll('.concept-node,.central-node').forEach(node => observer.observe(node));
+    update();
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="concept-network" aria-label="Map showing concepts connected to AI Systems">
+    <div ref={hostRef} className="concept-network five-concept-network" aria-label="Map showing concepts connected to AI Systems">
       <svg className="network-lines" viewBox="0 0 860 510" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <marker id="network-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -65,17 +92,6 @@ export function ConceptNetwork() {
           <path className="amber-dash" d="M159 337 C255 264 350 236 469 237 C597 238 685 274 769 363" />
         </g>
 
-        <g className="major-lines">
-          {connections.map((line) => (
-            <path
-              key={line.id}
-              d={line.d}
-              markerEnd="url(#network-arrow)"
-              className={`${line.outgoing ? 'outgoing' : ''} ${active === line.id ? 'is-active' : ''} ${active && active !== line.id ? 'is-muted' : ''}`}
-            />
-          ))}
-        </g>
-
         <g className="network-points">
           <circle cx="72" cy="213" r="2"/><circle cx="114" cy="390" r="3"/><circle cx="161" cy="169" r="2"/>
           <circle cx="207" cy="444" r="2"/><circle cx="253" cy="65" r="2"/><circle cx="307" cy="270" r="2"/>
@@ -84,6 +100,20 @@ export function ConceptNetwork() {
           <circle cx="696" cy="386" r="2"/><circle cx="744" cy="173" r="2"/><circle cx="785" cy="302" r="3" className="amber"/>
           <circle cx="825" cy="235" r="2"/>
         </g>
+      </svg>
+      <svg className="network-lines concept-connections" viewBox={`0 0 ${size.width} ${size.height}`} aria-hidden="true">
+        <g className="major-lines">
+          {lines.map((line) => (
+            <path
+              key={line.id}
+              d={line.d}
+              markerEnd="url(#network-arrow)"
+              className={`${active === line.id ? 'is-active' : ''} ${active && active !== line.id ? 'is-muted' : ''}`}
+            />
+          ))}
+        </g>
+
+
       </svg>
 
       <div className="central-node" aria-hidden="true">
@@ -118,7 +148,6 @@ export function ConceptNetwork() {
 
       <span className="minor-label minor-data">Data</span>
       <span className="minor-label minor-learning">Learning</span>
-      <span className="minor-label minor-optimization">Optimization</span>
       <span className="minor-label minor-evaluation">Evaluation</span>
       <span className="minor-label minor-neural">Neural<br />Networks</span>
       <span className="minor-label minor-modern">Modern<br />AI Models</span>

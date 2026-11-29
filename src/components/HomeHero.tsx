@@ -22,7 +22,6 @@ export function HomeHero() {
           <Link className="cta cta-primary" to="/roadmap"><LineIcon name="map" /> Explore the Map <span aria-hidden="true">→</span></Link>
           <Link className="cta cta-secondary" to="/learn">Learning Coming Soon</Link>
         </div>
-        <p className="preview-status">Public preview: Explore Home and the AI Engineering Map. Lessons and exercises are still being developed.</p>
       </div>
       <div className="hero-visual">
         <ConceptNetwork />
