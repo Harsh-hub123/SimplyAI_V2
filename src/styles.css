@@ -260,28 +260,31 @@ main { position: relative; }
 }
 
 .hero-visual:has(.five-concept-network) { width: 100%; margin-inline: 0; transform: none; }
-.five-concept-network { height: 430px; aspect-ratio: auto; }
+.five-concept-network { width: min(100%, 600px); height: 400px; aspect-ratio: auto; }
 .five-concept-network .central-node { left: 50%; top: 50%; width: 136px; }
 .five-concept-network .concept-node { transform: none; }
+.five-concept-network .concept-node.is-muted { opacity: .88; }
 .five-concept-network .concept-node.is-active { transform: translateY(-2px); }
 .five-concept-network .node-data-representation { left: 12%; top: 3%; }
 .five-concept-network .node-model { left: auto; right: 6%; top: 3%; }
-.five-concept-network .node-optimization { left: 0; top: 42%; width: 182px; grid-template-columns: 30px minmax(0, 1fr); gap: 6px; padding-inline: 8px; }
+.five-concept-network .node-optimization { left: 0; top: calc(50% - 44px); width: 182px; grid-template-columns: 30px minmax(0, 1fr); gap: 6px; padding-inline: 8px; }
 .node-optimization .concept-node__icon, .node-optimization .concept-node__icon svg { width: 30px; }
-.five-concept-network .node-loss { right: 0; top: 42%; }
+.five-concept-network .node-loss { right: 0; top: calc(50% - 44px); }
 .five-concept-network .node-gradient { left: 50%; top: auto; bottom: 3%; transform: translateX(-50%); }
 .five-concept-network .node-gradient.is-active { transform: translateX(-50%) translateY(-2px); }
-.five-concept-network .minor-neural { left: 1%; top: 26%; }
-.five-concept-network .minor-modern { left: 4%; top: 72%; }
-.five-concept-network .minor-deployment { left: 12%; top: auto; bottom: 4%; }
-.five-concept-network .minor-evaluation { right: 1%; top: 28%; }
+.five-concept-network .minor-data { left: 3%; top: -5%; }
+.five-concept-network .minor-learning { right: 3%; top: -5%; }
+.five-concept-network .minor-neural { left: 0; top: 29%; }
+.five-concept-network .minor-modern { left: 0; top: 75%; }
+.five-concept-network .minor-deployment { left: 5%; top: auto; bottom: -2%; }
+.five-concept-network .minor-evaluation { right: 0; top: 29%; }
 @media (max-width: 720px) {
-  .five-concept-network { height: 510px; aspect-ratio: auto; }
-  .five-concept-network .central-node { top: 51%; width: 108px; }
+  .five-concept-network { height: 470px; aspect-ratio: auto; }
+  .five-concept-network .central-node { top: 50%; width: 108px; }
   .five-concept-network .node-data-representation { left: 0; top: 0; width: 150px; }
   .five-concept-network .node-model { right: 0; top: 0; width: min(145px, calc(100% - 160px)); }
-  .five-concept-network .node-optimization { left: 0; top: 124px; width: 150px; }
-  .five-concept-network .node-loss { right: 0; top: 332px; width: 144px; }
+  .five-concept-network .node-optimization { left: 0; top: 96px; width: 150px; }
+  .five-concept-network .node-loss { right: 0; top: 300px; width: 144px; }
   .five-concept-network .node-gradient { bottom: 0; width: 170px; }
 }
 .hero-actions .cta-secondary { display: flex; align-items: center; justify-content: center; }
