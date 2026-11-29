@@ -116,6 +116,7 @@ export function ConceptNetwork() {
 
       </svg>
 
+      <div className="network-primary-layout">
       <div className="central-node" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <path d="m12 2.8 7.8 4.5v9L12 20.8l-7.8-4.5v-9L12 2.8Z"/>
@@ -146,12 +147,17 @@ export function ConceptNetwork() {
         </Link>
       ))}
 
+      </div>
+      <div className="network-labels network-labels-top" aria-hidden="true">
       <span className="minor-label minor-data">Data</span>
       <span className="minor-label minor-learning">Learning</span>
       <span className="minor-label minor-evaluation">Evaluation</span>
+      </div>
+      <div className="network-labels network-labels-bottom" aria-hidden="true">
       <span className="minor-label minor-neural">Neural<br />Networks</span>
       <span className="minor-label minor-modern">Modern<br />AI Models</span>
       <span className="minor-label minor-deployment">Deployment</span>
+      </div>
     </div>
   );
 }
